@@ -1,0 +1,25 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editör
+.vscode/
+.idea/
+*.swp
+
+# Ortam / gizli dosyalar
+.env
+.env.*
+!.env.example
+
+# Bağımlılıklar ve derleme çıktıları
+node_modules/
+vendor/
+dist/
+build/
+__pycache__/
+*.pyc
+.venv/
+
+# Loglar
+*.log
