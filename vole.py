@@ -1,7 +1,8 @@
 # vole.py
 # Vole makinesi simülatörünün ana dosyası.
-# Program okuma ve hata yakalama burada. Komut satırı sonraki günlerde eklenecek.
+# Program okuma, hata yakalama ve komut satırı (sys.argv) burada.
 
+import sys
 from memory import VoleBellek
 
 HEX_HARFLERI = "0123456789abcdefABCDEF"
@@ -101,9 +102,71 @@ def program_oku(dosya_yolu, hedef_bellek):
     return hata_listesi
 
 
+def kullanim_yaz():
+    print("Kullanim: python3 vole.py program.txt [--trace] [--start XY]")
+    print("  --trace    her adimi ekrana yazar")
+    print("  --start XY baslangic adresi (2 basamakli hex, ornek: 10). Verilmezse 00")
+
+
 def ana_program():
+    arguman_listesi = sys.argv[1:]
+    program_yolu = ""
+    iz_modu = False
+    baslangic_adresi = 0
+
+    sira = 0
+    while sira < len(arguman_listesi):
+        bu_arguman = arguman_listesi[sira]
+        if bu_arguman == "--trace":
+            iz_modu = True
+        elif bu_arguman == "--start":
+            # sonraki argüman adres olmalı
+            if sira + 1 >= len(arguman_listesi):
+                print("Hata: --start den sonra bir adres (XY) yazilmali")
+                kullanim_yaz()
+                sys.exit(1)
+            adres_yazisi = arguman_listesi[sira + 1]
+            if len(adres_yazisi) != 2 or not hex_mi(adres_yazisi):
+                print("Hata: --start adresi 2 basamakli hex olmali (00-FF): " + adres_yazisi)
+                sys.exit(1)
+            baslangic_adresi = int(adres_yazisi, 16)
+            sira = sira + 1
+        elif bu_arguman[0:2] == "--":
+            print("Hata: bilinmeyen secenek: " + bu_arguman)
+            kullanim_yaz()
+            sys.exit(1)
+        else:
+            if program_yolu != "":
+                print("Hata: birden fazla program dosyasi verildi")
+                kullanim_yaz()
+                sys.exit(1)
+            program_yolu = bu_arguman
+        sira = sira + 1
+
+    if program_yolu == "":
+        print("Hata: program dosyasi verilmedi")
+        kullanim_yaz()
+        sys.exit(1)
+
     ana_bellek = VoleBellek()
-    print("Vole makinesi hazir. Bellek hucre sayisi:", len(ana_bellek.hucre_listesi))
+    hata_listesi = program_oku(program_yolu, ana_bellek)
+    if len(hata_listesi) > 0:
+        print("Program okunamadi, calistirilmiyor:")
+        for bir_hata in hata_listesi:
+            print("  " + bir_hata)
+        sys.exit(1)
+
+    # cpu.py'yi Reşat yazıyor, henüz yoksa program çökmesin
+    try:
+        import cpu
+    except ImportError:
+        print("Program bellege yuklendi (baslangic adresi " + hex(baslangic_adresi)[2:].upper() + ")")
+        print("cpu.py bulunamadi, calistirma adimi atlandi.")
+        return
+    if not hasattr(cpu, "calistir"):
+        print("cpu.py icinde calistir(bellek, baslangic_adresi, iz_modu) fonksiyonu yok.")
+        sys.exit(1)
+    cpu.calistir(ana_bellek, baslangic_adresi, iz_modu)
 
 
 if __name__ == "__main__":

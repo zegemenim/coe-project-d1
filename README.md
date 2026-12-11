@@ -46,7 +46,24 @@ Adres veya değer 0-255 dışındaysa `ValueError` fırlatır.
 - `float8_coz(bayt)` -> sayı
 - `float8_topla(bayt1, bayt2)` -> bayt
 
-**D, E, F komutları**: Egemen yazar. Reşat'ın döngüsü çağırır. Bağlantı şekli Reşat ile konuşulacak.
+**1, 2, 3, D, E komutları (`komutlar_a.py`)**: Egemen yazdı. Reşat'ın döngüsü şöyle çağırır:
+
+```python
+import komutlar_a
+# yazmac_listesi: 16 sayılık liste, ana_bellek: VoleBellek nesnesi
+aciklama = komutlar_a.komut_1(yazmac_listesi, ana_bellek, R, XY)   # 1RXY
+aciklama = komutlar_a.komut_2(yazmac_listesi, ana_bellek, R, XY)   # 2RXY
+aciklama = komutlar_a.komut_3(yazmac_listesi, ana_bellek, R, XY)   # 3RXY
+aciklama = komutlar_a.komut_d(yazmac_listesi, ana_bellek, R, S)    # DRS
+aciklama = komutlar_a.komut_e(yazmac_listesi, ana_bellek, R, S)    # ERS
+```
+
+R, S, XY sayı olarak verilir (hex yazı değil). Dönen yazı --trace için kısa açıklamadır.
+Varsayım: D R S = R <- bellek[yazmaç[S]], E R S = bellek[yazmaç[S]] <- R (ödev metninde başka tanım yoksa).
+F komutu henüz kimsede değil, sonra konuşulacak.
+
+**Komut satırı (`vole.py`)**: `python3 vole.py program.txt [--trace] [--start XY]`.
+Program okununca `cpu.py` içindeki `calistir(bellek, baslangic_adresi, iz_modu)` çağrılır (Reşat bu adı kullanabilir ya da bize söylesin). cpu.py yoksa sadece belleğe yükler.
 
 **İzleme satırı**: "neyin değiştiği" bilgisinin nasıl taşınacağı Reşat ile konuşulacak.
 
