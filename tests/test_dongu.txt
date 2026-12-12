@@ -1,0 +1,8 @@
+00: 2303 ; R3 = 03 (sayaç)
+02: 21FF ; R1 = FF (-1)
+04: 2000 ; R0 = 00 (karşılaştırma için sıfır)
+06: F301 ; R3'ü işaretli yazdır
+08: 5331 ; R3 = R3 + R1
+0A: B30E ; R3 == R0 ise 0E'ye atla
+0C: B006 ; R0 == R0 hep doğru, yani koşulsuz 06'ya atla
+0E: C000 ; HALT

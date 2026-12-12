@@ -216,7 +216,7 @@ def bellek_kopyala(bellek):
 
 def iz_satiri_yap(adim_no, komut_adresi, ir, etki):
     # videodaki tablo: STEP (4 genişlik, sağa yaslı), PC, IR, INSTRUCTION (23 genişlik), EFFECT
-    satir = "  " + str(adim_no).rjust(4) + " " + hex2(komut_adresi) + " " + hex4(ir) + "  " + ters_cevir(ir).ljust(23) + etki
+    satir = "  " + str(adim_no).rjust(4) + " " + hex2(komut_adresi) + " " + hex4(ir) + "  " + ters_cevir(ir).ljust(23) + (" " if len(ters_cevir(ir)) >= 23 else "") + etki
     return satir.rstrip()
 
 
