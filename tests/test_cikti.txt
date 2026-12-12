@@ -1,0 +1,7 @@
+00: 21C8 ; R1 = C8
+02: F100 ; R1'i hex yazdir
+04: F101 ; R1'i isaretli onluk yazdir (ikiye tumleyen)
+06: 225A ; R2 = 5A
+08: F202 ; R2'yi ASCII yazdir
+0A: F201 ; R2'yi isaretli onluk yazdir
+0C: C000 ; HALT

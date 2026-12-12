@@ -1,0 +1,10 @@
+00: 2080 ; R0 = 80 (adres olarak kullanilacak)
+02: 2107 ; R1 = 07
+04: E100 ; bellek[R0] <- R1 (dolayli yazma, S=R0)
+06: 1280 ; R2 <- bellek[80]
+08: F201 ; R2'yi isaretli onluk yazdir
+0A: 2381 ; R3 = 81
+0C: 3281 ; bellek[81] <- R2
+0E: D403 ; R4 <- bellek[R3] (dolayli okuma, S=R3)
+10: F400 ; R4'u hex yazdir
+12: C000 ; HALT
