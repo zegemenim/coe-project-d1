@@ -54,4 +54,13 @@ b.bellek_yaz(255, 0x0A)
 komutlar_a.komut_d(y, b, 7, 6)
 kontrol("D son hucre", y[7], 0x0A)
 
+# F komutu: 0x80 -> hex 80, onluk -128, 0x7F -> 127, 0x42 -> B
+y[8] = 0x80
+kontrol("F hex", komutlar_a.komut_f(y, 8, 0), "80")
+kontrol("F onluk negatif", komutlar_a.komut_f(y, 8, 1), "-128")
+y[8] = 0x7F
+kontrol("F onluk pozitif", komutlar_a.komut_f(y, 8, 1), "127")
+y[8] = 0x42
+kontrol("F ascii", komutlar_a.komut_f(y, 8, 2), "B")
+
 print("Toplam hata:", hata_sayisi)

@@ -51,3 +51,36 @@ def komut_e(yazmac_listesi, bellek, yazmac_no, adres_yazmaci_no):
     adres_no = yazmac_listesi[adres_yazmaci_no]
     bellek.bellek_yaz(adres_no, yazmac_listesi[yazmac_no])
     return "bellek[R" + hex(adres_yazmaci_no)[2:].upper() + "=" + hex(adres_no)[2:].upper() + "] <- R" + hex(yazmac_no)[2:].upper() + " = " + hex(yazmac_listesi[yazmac_no])[2:].upper()
+
+
+def komut_f(yazmac_listesi, yazmac_no, mod_no):
+    # F R X: R yazmacındaki değeri X moduna göre yazı olarak döndürür (cpu.py ekrana basar)
+    # X=0 hex, X=1 işaretli onluk, X=2 ASCII, X=3 kayan nokta
+    yazmac_no_kontrol(yazmac_no)
+    deger = yazmac_listesi[yazmac_no]
+
+    if mod_no == 0:
+        # iki basamaklı büyük harf hex
+        return format(deger, "02X")
+
+    if mod_no == 1:
+        # ikiye tümleyen: 128 ve üstü negatif olur
+        if deger > 127:
+            return str(deger - 256)
+        return str(deger)
+
+    if mod_no == 2:
+        # ASCII karakter
+        return chr(deger)
+
+    if mod_no == 3:
+        # float8.py (Esra) varsa onun çözme fonksiyonu kullanılır
+        try:
+            import float8
+        except ImportError:
+            return "Kayan nokta modu henuz baglanmadi (float8.py yok)"
+        if not hasattr(float8, "float8_coz"):
+            return "Kayan nokta modu henuz baglanmadi (float8_coz yok)"
+        return str(float8.float8_coz(deger))
+
+    raise ValueError("Gecersiz F modu: " + str(mod_no))

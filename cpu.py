@@ -84,8 +84,22 @@ def ters_cevir(ir):
     if islem == 14:
         return "STORE [" + t + "] <- " + r
     if islem == 15:
-        return "OUTPUT " + r + " mode " + x
+        # videoda F201 için "OUT R2 as signed" yazıyor
+        kipler = {0: "hex", 1: "signed", 2: "ascii", 3: "float"}
+        return "OUT " + r + " as " + kipler.get(ir & 15, "mode " + x)
     return "INVALID"
+
+
+# ---------------------------------------------------------------
+# TRACE tablosundaki EFFECT sütunu: "R0=05" veya "[80]=0C"
+# ---------------------------------------------------------------
+
+def yazmac_etkisi(yazmac_no, yazmaclar):
+    return "R" + hex1(yazmac_no) + "=" + hex2(yazmaclar[yazmac_no])
+
+
+def bellek_etkisi(adres_no, deger):
+    return "[" + hex2(adres_no) + "]=" + hex2(deger)
 
 
 # ---------------------------------------------------------------
@@ -105,17 +119,21 @@ def komut_yurut(ir, komut_adresi, pc, yazmaclar, bellek, cikti_satirlari):
     if islem == 0:
         return pc, "", "INVALID INSTRUCTION at PC=" + adres_yazisi
 
+    # 1, 2, 3 işini Egemen'in fonksiyonları yapar; EFFECT yazısını burada biz üretiriz
     if islem == 1:
-        return pc, komutlar_a.komut_1(yazmaclar, bellek, r, xy), ""
+        komutlar_a.komut_1(yazmaclar, bellek, r, xy)
+        return pc, yazmac_etkisi(r, yazmaclar), ""
     if islem == 2:
-        return pc, komutlar_a.komut_2(yazmaclar, bellek, r, xy), ""
+        komutlar_a.komut_2(yazmaclar, bellek, r, xy)
+        return pc, yazmac_etkisi(r, yazmaclar), ""
     if islem == 3:
-        return pc, komutlar_a.komut_3(yazmaclar, bellek, r, xy), ""
+        komutlar_a.komut_3(yazmaclar, bellek, r, xy)
+        return pc, bellek_etkisi(xy, yazmaclar[r]), ""
 
     if islem == 4:
         # 4 0RS: haneler 4, 0, R, S. Üçüncü hane (s) kaynak, dördüncü hane (t) hedef
         yazmaclar[t] = yazmaclar[s]
-        return pc, "R" + hex1(t) + " <- " + hex2(yazmaclar[t]), ""
+        return pc, yazmac_etkisi(t, yazmaclar), ""
 
     if islem == 5:
         # ikiye tümleyen toplama, sadece düşük 8 bit tutulur
@@ -123,10 +141,10 @@ def komut_yurut(ir, komut_adresi, pc, yazmaclar, bellek, cikti_satirlari):
         ikinci = isaretli_yap(yazmaclar[t])
         gercek_toplam = ilk + ikinci
         yazmaclar[r] = (yazmaclar[s] + yazmaclar[t]) & 0xFF
-        aciklama = "R" + hex1(r) + " <- " + hex2(yazmaclar[r])
+        aciklama = yazmac_etkisi(r, yazmaclar)
         # sonuç -128..127 dışına çıktıysa taşma var, haber ver ama durma
         if gercek_toplam < -128 or gercek_toplam > 127:
-            aciklama = aciklama + " (OVERFLOW)"
+            aciklama = aciklama + " OVERFLOW"
         return pc, aciklama, ""
 
     if islem == 6:
@@ -134,33 +152,36 @@ def komut_yurut(ir, komut_adresi, pc, yazmaclar, bellek, cikti_satirlari):
             return pc, "", "HATA: float8.py bulunamadi (6 komutu calistirilamadi)"
         try:
             sonuc = float8.float8_topla(yazmaclar[s], yazmaclar[t])
-        except OverflowError:
-            return pc, "", "FLOAT OVERFLOW at PC=" + adres_yazisi
+        except Exception as hata:
+            # float8.py'deki FloatOverflowError OverflowError'dan türemese de ismine bakarak yakala
+            if isinstance(hata, OverflowError) or type(hata).__name__ == "FloatOverflowError":
+                return pc, "", "FLOAT OVERFLOW at PC=" + adres_yazisi
+            raise
         yazmaclar[r] = sonuc & 0xFF
-        return pc, "R" + hex1(r) + " <- " + hex2(yazmaclar[r]), ""
+        return pc, yazmac_etkisi(r, yazmaclar), ""
 
     if islem == 7:
         yazmaclar[r] = yazmaclar[s] | yazmaclar[t]
-        return pc, "R" + hex1(r) + " <- " + hex2(yazmaclar[r]), ""
+        return pc, yazmac_etkisi(r, yazmaclar), ""
     if islem == 8:
         yazmaclar[r] = yazmaclar[s] & yazmaclar[t]
-        return pc, "R" + hex1(r) + " <- " + hex2(yazmaclar[r]), ""
+        return pc, yazmac_etkisi(r, yazmaclar), ""
     if islem == 9:
         yazmaclar[r] = yazmaclar[s] ^ yazmaclar[t]
-        return pc, "R" + hex1(r) + " <- " + hex2(yazmaclar[r]), ""
+        return pc, yazmac_etkisi(r, yazmaclar), ""
 
     if islem == 10:
         # A R0X: R yazmacını X kez bir bit sağa döndür (taşan bit en sola gelir)
         kac_bit = t % 8
         deger = yazmaclar[r]
         yazmaclar[r] = ((deger >> kac_bit) | (deger << (8 - kac_bit))) & 0xFF
-        return pc, "R" + hex1(r) + " <- " + hex2(yazmaclar[r]), ""
+        return pc, yazmac_etkisi(r, yazmaclar), ""
 
     if islem == 11:
         # B RXY: R, R0'a eşitse XY adresine atla. (B0XY: R0 = R0 olduğu için hep atlar)
         if yazmaclar[r] == yazmaclar[0]:
-            return xy, "PC <- " + hex2(xy), ""
-        return pc, "atlama yok", ""
+            return xy, "PC=" + hex2(xy), ""
+        return pc, "no jump", ""
 
     if islem == 12:
         # C herhangi bir işlenenle durur
@@ -168,16 +189,18 @@ def komut_yurut(ir, komut_adresi, pc, yazmaclar, bellek, cikti_satirlari):
 
     # D R0S ve E R0S: haneler D/E, R, 0, S -> adres yazmacı dördüncü hane (t)
     if islem == 13:
-        return pc, komutlar_a.komut_d(yazmaclar, bellek, r, t), ""
+        komutlar_a.komut_d(yazmaclar, bellek, r, t)
+        return pc, yazmac_etkisi(r, yazmaclar), ""
     if islem == 14:
-        return pc, komutlar_a.komut_e(yazmaclar, bellek, r, t), ""
+        komutlar_a.komut_e(yazmaclar, bellek, r, t)
+        return pc, bellek_etkisi(yazmaclar[t], yazmaclar[r]), ""
 
     # F komutu: yazdırılacak satırı komutlar_a.komut_f(yazmaclar, R, X) üretir (Egemen)
     if not hasattr(komutlar_a, "komut_f"):
         return pc, "", "HATA: komutlar_a.komut_f bulunamadi (F komutu yok)"
     yazilacak = komutlar_a.komut_f(yazmaclar, r, t)
     cikti_satirlari.append(yazilacak)
-    return pc, "OUTPUT: " + yazilacak, ""
+    return pc, "output: " + yazilacak, ""
 
 
 # ---------------------------------------------------------------
@@ -189,6 +212,12 @@ def bellek_kopyala(bellek):
     for adres in range(256):
         kopya.append(bellek.bellek_oku(adres))
     return kopya
+
+
+def iz_satiri_yap(adim_no, komut_adresi, ir, etki):
+    # videodaki tablo: STEP (4 genişlik, sağa yaslı), PC, IR, INSTRUCTION (23 genişlik), EFFECT
+    satir = "  " + str(adim_no).rjust(4) + " " + hex2(komut_adresi) + " " + hex4(ir) + "  " + ters_cevir(ir).ljust(23) + etki
+    return satir.rstrip()
 
 
 def calistir(bellek, baslangic_adresi, iz_modu):
@@ -221,14 +250,12 @@ def calistir(bellek, baslangic_adresi, iz_modu):
             aciklama = ""
             durma_nedeni = "HATA: " + str(hata) + " (PC=" + hex2(komut_adresi) + ")"
 
-        iz_satirlari.append(
-            "Adim " + str(adim_no) + " | PC=" + hex2(komut_adresi) + " | IR=" + hex4(ir)
-            + " | " + ters_cevir(ir) + " | " + aciklama
-        )
+        iz_satirlari.append(iz_satiri_yap(adim_no, komut_adresi, ir, aciklama))
 
     # HALT ve hata durumlarında PC, durduğu komutun adresi olarak kalır (son durumda bildirilir)
     sonuc = {
         "durma_nedeni": durma_nedeni,
+        "adim": adim_no,
         "yazmaclar": yazmaclar,
         "cikti": cikti_satirlari,
         "iz": iz_satirlari,
@@ -240,27 +267,35 @@ def calistir(bellek, baslangic_adresi, iz_modu):
 
 # ---------------------------------------------------------------
 # Çıktı: 1) OUTPUT  2) TRACE (--trace ile)  3) FINAL STATE
-# NOT: biçim, videodaki (Vole_Expected_Output.mp4) çıktıyla karşılaştırılıp ayarlanacak.
+# Biçim, videodaki Sample 1 ve Sample 2 ekranlarına göre.
 # ---------------------------------------------------------------
 
 def sonucu_yazdir(sonuc, bellek, iz_modu):
     print("OUTPUT:")
     for satir in sonuc["cikti"]:
-        print(satir)
+        print("  " + satir)
 
     if iz_modu:
         print("TRACE:")
+        print("  STEP PC IR    INSTRUCTION            EFFECT")
         for satir in sonuc["iz"]:
             print(satir)
 
     print("FINAL STATE:")
-    print(sonuc["durma_nedeni"])
-    yazmac_yazisi = ""
-    for numara in range(16):
-        yazmac_yazisi = yazmac_yazisi + "R" + hex1(numara) + "=" + hex2(sonuc["yazmaclar"][numara]) + " "
-    print(yazmac_yazisi.strip())
-    print("Memory changes:")
+    print("  " + sonuc["durma_nedeni"] + " after " + str(sonuc["adim"]) + " steps")
+    # 16 yazmaç, satır başına 8 tane
+    for baslangic in (0, 8):
+        parcalar = []
+        for numara in range(baslangic, baslangic + 8):
+            parcalar.append("R" + hex1(numara) + "=" + hex2(sonuc["yazmaclar"][numara]))
+        print("  " + " ".join(parcalar))
+    # değişen bellek hücreleri
+    degisenler = []
     for adres in range(256):
         simdiki = bellek.bellek_oku(adres)
         if simdiki != sonuc["ilk_bellek"][adres]:
-            print("  " + hex2(adres) + ": " + hex2(sonuc["ilk_bellek"][adres]) + " -> " + hex2(simdiki))
+            degisenler.append(bellek_etkisi(adres, simdiki))
+    if len(degisenler) == 0:
+        print("  Changed memory: none")
+    else:
+        print("  Changed memory: " + " ".join(degisenler))
