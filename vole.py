@@ -27,7 +27,9 @@ def program_oku(dosya_yolu, hedef_bellek):
 
     # dosya açılamazsa programı çökertme, hata mesajı döndür
     try:
-        dosya_nesnesi = open(dosya_yolu, "r")
+        # utf-8-sig: dosya BOM'lu kaydedildiyse (eski Not Defteri) baştaki BOM'u atar
+        # errors="replace": bozuk karakter olursa çökmesin, satır hatalı sayılsın
+        dosya_nesnesi = open(dosya_yolu, "r", encoding="utf-8-sig", errors="replace")
         tum_satirlar = dosya_nesnesi.readlines()
         dosya_nesnesi.close()
     except OSError:
@@ -109,6 +111,13 @@ def kullanim_yaz():
 
 
 def ana_program():
+    # çıktı dosyaya yönlendirilince (> cikti.txt) F komutunun ASCII modu
+    # 0x80 ve üstü değerlerde çökmesin diye çıktıyı utf-8 yapıyoruz
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except AttributeError:
+        pass
+
     arguman_listesi = sys.argv[1:]
     program_yolu = ""
     iz_modu = False
