@@ -7,7 +7,7 @@ def decodeFloat8(byte_value):
     if b == 0:
         return {"zero": True, "sign": 0, "exp": -4, "mantiss": 0}
 
-    # bit 7: işaret, bit 6-4: üs (excess-4), bit 3-0: mantis
+    # bit 7: isaret, bit 6-4: us (excess-4), bit 3-0: mantis
     sign = (b >> 7) & 1
     exp = ((b >> 4) & 0b111) - 4
     mantiss = b & 0b1111
@@ -16,16 +16,31 @@ def decodeFloat8(byte_value):
 
 
 def encodeFloat8(sign, exp, mantiss):
-    # üs -4'ten küçükse alt taşma olur, hata yok -> 0 döner
+    if mantiss < 0:
+        raise FloatOverflowError("mantis negatif olamaz")
+
+    if mantiss == 0:
+        return 0x00
+
+    # gerekiyorsa normalizasyon (en soldaki bit 1 olacak sekilde sola kaydir)
+    while mantiss < 8:
+        mantiss <<= 1
+        exp -= 1
+        if exp < -4:
+            return 0x00
+
+    # 4 bitten buyukse saga kaydirarak kes (yuvarlama yok)
+    while mantiss > 15:
+        mantiss >>= 1
+        exp += 1
+
+    # us -4'ten kucukse alt tasma -> 0
     if exp < -4:
         return 0x00
 
-    # üs 3'ten büyükse üst taşma hatası
+    # us 3'ten buyukse ust tasma
     if exp > 3:
         raise FloatOverflowError("us 3'ten buyuk olamaz")
-
-    if mantiss < 0 or mantiss > 15:
-        raise FloatOverflowError("mantis 0-15 arasinda olmali")
 
     if sign == 0 and exp == -4 and mantiss == 0:
         return 0x00
@@ -49,7 +64,7 @@ def addFloat8(byte_e, byte_r):
     mant_a = a["mantiss"]
     mant_b = b["mantiss"]
 
-    # küçük üslü olanı büyüğe eşitle (sağa kaydırınca alt bitler kesilir)
+    # kucuk uslu olani buyuge esitle (saga kaydirinca alt bitler kesilir)
     while exp_a < exp_b:
         mant_a >>= 1
         exp_a += 1
@@ -60,7 +75,7 @@ def addFloat8(byte_e, byte_r):
 
     exp = exp_a
 
-    # işaretlere göre toplama veya çıkarma
+    # isaretlere gore toplama veya cikarma
     if a["sign"] == b["sign"]:
         sign = a["sign"]
         mant = mant_a + mant_b
@@ -75,7 +90,7 @@ def addFloat8(byte_e, byte_r):
     if mant == 0:
         return 0x00
 
-    # mantis 15'i geçerse sağa kaydırıp üssü artır (kesme var)
+    # mantis 15'i gecerse saga kaydirip ussu artir (kesme var)
     while mant > 15:
         mant >>= 1
         exp += 1
@@ -83,7 +98,7 @@ def addFloat8(byte_e, byte_r):
     if exp > 3:
         raise FloatOverflowError("us 3'ten buyuk olamaz")
 
-    # baştaki sıfırları atmak için sola kaydırıp üssü azalt
+    # bastaki sifirlari atmak icin sola kaydirip ussu azalt
     while 0 < mant < 8:
         mant <<= 1
         exp -= 1
@@ -101,7 +116,7 @@ def float8_coz(bayt):
     mant = d["mantiss"]
     exp = d["exp"]
 
-    # değer = (mantis / 16) * 2^exp
+    # deger = (mantis / 16) * 2^exp
     if exp >= 0:
         deger = (mant << exp) / 16
     else:
@@ -114,6 +129,8 @@ def float8_coz(bayt):
 
 def float8_topla(bayt1, bayt2):
     return addFloat8(bayt1, bayt2) & 0xFF
+
+
 if __name__ == "__main__":
     ornek = 0xEA
     cozulen = float8_coz(ornek)
