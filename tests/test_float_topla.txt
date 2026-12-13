@@ -1,0 +1,5 @@
+00: 216A ; R1 = 6A
+02: 2228 ; R2 = 28
+04: 6312 ; R3 = R1 + R2 (float8 toplama)
+06: F303 ; R3'u float olarak yazdir
+08: C000 ; HALT
