@@ -1,0 +1,5 @@
+00: 2148 ; dogru satir, R1 = 48
+02 F102 ; iki nokta eksik
+G4: C000 ; adres hex degil
+06: 12345 ; deger 5 basamak
+FF: C000 ; son hucre, 4 basamak sigmaz

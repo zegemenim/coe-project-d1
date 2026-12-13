@@ -1,0 +1,5 @@
+Program okunamadi, calistirilmiyor:
+  Satir 2: iki nokta (:) eksik
+  Satir 3: adres hex degil -> G4
+  Satir 4: deger 2 veya 4 basamak olmali -> 12345
+  Satir 5: 4 basamakli deger bellegin disina tasiyor
