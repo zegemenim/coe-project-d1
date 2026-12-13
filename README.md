@@ -77,3 +77,21 @@ Her satır `ADRES: DEĞER ; açıklama` şeklinde. 4 basamaklı değer iki hücr
 - En az bir commit
 - Katkı günlüğüne bir satır
 - YZ kullanıldıysa DIR formuna not
+
+## Son durum (FINAL STATE) çıktısı
+
+Program durunca `cpu.py` içindeki `sonucu_yazdir` videodaki biçimde yazar, `vole.py` çalıştırma bitince bunu otomatik görür:
+
+```
+FINAL STATE:
+  HALT at PC=1A after 14 steps
+  R0=90 R1=33 R2=91 R3=F6 R4=F6 R5=33 R6=F6 R7=00
+  R8=00 R9=00 RA=00 RB=00 RC=00 RD=00 RE=00 RF=00
+  Changed memory: [90]=33 [91]=F6
+```
+
+1. satır: durma nedeni, PC ve adım sayısı. 2-3. satır: 16 yazmaç (hex). Son satır: program yüklendikten sonra değişen bellek hücreleri (yoksa `none`).
+
+## Testler
+
+Her test `tests/test_ad.txt` ve elle hesaplanmış `tests/test_ad_expected.txt` (sadece OUTPUT satırları). Egemen'in testleri: `test_bellek`, `test_cikti`, `test_hatali`, `test_dolayli` (D/E ile dolaylı adresleme), `test_fmod` (F komutunun 4 modu).
