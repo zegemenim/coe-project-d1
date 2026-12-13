@@ -33,10 +33,10 @@ def program_oku(dosya_yolu, hedef_bellek):
         tum_satirlar = dosya_nesnesi.readlines()
         dosya_nesnesi.close()
     except OSError:
-        hata_listesi.append("Dosya acilamadi: " + dosya_yolu)
+        hata_listesi.append("cannot open file '" + dosya_yolu + "'")
         return hata_listesi
     except UnicodeDecodeError:
-        hata_listesi.append("Dosya okunamadi (metin dosyasi degil): " + dosya_yolu)
+        hata_listesi.append("cannot read file (not a text file) '" + dosya_yolu + "'")
         return hata_listesi
 
     satir_no = 0
@@ -55,14 +55,18 @@ def program_oku(dosya_yolu, hedef_bellek):
         if temiz_satir == "":
             continue
 
+        # hata mesajı hocanın videosundaki gibi: "Line N: ... '<yorumsuz satır>'"
+        satir_basi = "Line " + str(satir_no) + ": "
+        tirnakli_satir = "'" + temiz_satir + "'"
+
         # iki nokta yoksa satır bozuk
         if ":" not in temiz_satir:
-            hata_listesi.append("Satir " + str(satir_no) + ": iki nokta (:) eksik")
+            hata_listesi.append(satir_basi + "missing ':' in " + tirnakli_satir)
             continue
 
         iki_parca = temiz_satir.split(":")
         if len(iki_parca) != 2:
-            hata_listesi.append("Satir " + str(satir_no) + ": birden fazla iki nokta var")
+            hata_listesi.append(satir_basi + "too many ':' in " + tirnakli_satir)
             continue
 
         adres_yazisi = iki_parca[0].strip()
@@ -70,25 +74,25 @@ def program_oku(dosya_yolu, hedef_bellek):
 
         # adres kontrolü
         if not hex_mi(adres_yazisi):
-            hata_listesi.append("Satir " + str(satir_no) + ": adres hex degil -> " + adres_yazisi)
+            hata_listesi.append(satir_basi + "invalid hex value " + tirnakli_satir)
             continue
         adres_no = int(adres_yazisi, 16)
         if adres_no > 255:
-            hata_listesi.append("Satir " + str(satir_no) + ": adres 255'ten buyuk -> " + adres_yazisi)
+            hata_listesi.append(satir_basi + "address out of range " + tirnakli_satir)
             continue
 
         # değer kontrolü
         if not hex_mi(deger_yazisi):
-            hata_listesi.append("Satir " + str(satir_no) + ": deger hex degil -> " + deger_yazisi)
+            hata_listesi.append(satir_basi + "invalid hex value " + tirnakli_satir)
             continue
         if len(deger_yazisi) != 2 and len(deger_yazisi) != 4:
-            hata_listesi.append("Satir " + str(satir_no) + ": deger 2 veya 4 basamak olmali -> " + deger_yazisi)
+            hata_listesi.append(satir_basi + "value must be 2 or 4 hex digits " + tirnakli_satir)
             continue
 
         if len(deger_yazisi) == 4:
             # 4 basamak iki hücre kaplar, ikinci hücre 255'i geçmemeli
             if adres_no + 1 > 255:
-                hata_listesi.append("Satir " + str(satir_no) + ": 4 basamakli deger bellegin disina tasiyor")
+                hata_listesi.append(satir_basi + "value does not fit in memory " + tirnakli_satir)
                 continue
             yazilacaklar.append((adres_no, int(deger_yazisi[0:2], 16)))
             yazilacaklar.append((adres_no + 1, int(deger_yazisi[2:4], 16)))
@@ -160,9 +164,11 @@ def ana_program():
     ana_bellek = VoleBellek()
     hata_listesi = program_oku(program_yolu, ana_bellek)
     if len(hata_listesi) > 0:
-        print("Program okunamadi, calistirilmiyor:")
+        # biçim hocanın videosundaki 3. örnekle aynı
+        print("LOAD ERRORS:")
         for bir_hata in hata_listesi:
             print("  " + bir_hata)
+        print(str(len(hata_listesi)) + " error(s) found. Program not run.")
         sys.exit(1)
 
     # cpu.py'yi Reşat yazıyor, henüz yoksa program çökmesin
