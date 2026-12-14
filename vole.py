@@ -39,6 +39,12 @@ def program_oku(dosya_yolu, hedef_bellek):
         hata_listesi.append("cannot read file (not a text file) '" + dosya_yolu + "'")
         return hata_listesi
 
+    # ikili dosya (exe, resim vb.) verildiyse satır satır çöp basmasın
+    for ham_satir in tum_satirlar:
+        if "\x00" in ham_satir or "\ufffd" in ham_satir:
+            hata_listesi.append("cannot read file (not a text file) '" + dosya_yolu + "'")
+            return hata_listesi
+
     satir_no = 0
     for ham_satir in tum_satirlar:
         satir_no = satir_no + 1
@@ -57,7 +63,11 @@ def program_oku(dosya_yolu, hedef_bellek):
 
         # hata mesajı hocanın videosundaki gibi: "Line N: ... '<yorumsuz satır>'"
         satir_basi = "Line " + str(satir_no) + ": "
-        tirnakli_satir = "'" + temiz_satir + "'"
+        # çok uzun satırı ekrana komple basma, ilk 40 harfi yeter
+        if len(temiz_satir) > 40:
+            tirnakli_satir = "'" + temiz_satir[:40] + "...'"
+        else:
+            tirnakli_satir = "'" + temiz_satir + "'"
 
         # iki nokta yoksa satır bozuk
         if ":" not in temiz_satir:
@@ -77,7 +87,8 @@ def program_oku(dosya_yolu, hedef_bellek):
             hata_listesi.append(satir_basi + "invalid hex value " + tirnakli_satir)
             continue
         adres_no = int(adres_yazisi, 16)
-        if adres_no > 255:
+        # adres en fazla 2 basamak (0010 gibi yazımlar kabul edilmez)
+        if len(adres_yazisi) > 2 or adres_no > 255:
             hata_listesi.append(satir_basi + "address out of range " + tirnakli_satir)
             continue
 
