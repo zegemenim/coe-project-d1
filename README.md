@@ -94,4 +94,4 @@ FINAL STATE:
 
 ## Testler
 
-Her test `tests/test_ad.txt` ve elle hesaplanmış `tests/test_ad_expected.txt` (sadece OUTPUT satırları). Kişi başı 2 test var. Egemen'in testleri: `test_bellek` (D/E ile dolaylı adresleme), `test_cikti` (F komutunun hex, onluk ve ASCII modları).
+Her test `tests/test_ad.txt` ve elle hesaplanmış `tests/test_ad_expected.txt` (sadece OUTPUT satırları). Kişi başı 2 test var. Egemen'in testleri: `test_bellek` (D/E ile dolaylı adresleme), `test_hatali` (videodaki 3. örnek, bozuk dosya: `LOAD ERRORS:` çıktısı).
