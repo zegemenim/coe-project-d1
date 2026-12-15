@@ -182,16 +182,8 @@ def ana_program():
         print(str(len(hata_listesi)) + " error(s) found. Program not run.")
         sys.exit(1)
 
-    # cpu.py'yi Reşat yazıyor, henüz yoksa program çökmesin
-    try:
-        import cpu
-    except ImportError:
-        print("Program bellege yuklendi (baslangic adresi " + hex(baslangic_adresi)[2:].upper() + ")")
-        print("cpu.py bulunamadi, calistirma adimi atlandi.")
-        return
-    if not hasattr(cpu, "calistir"):
-        print("cpu.py icinde calistir(bellek, baslangic_adresi, iz_modu) fonksiyonu yok.")
-        sys.exit(1)
+    # programı Reşat'ın cpu.py dosyası çalıştırır
+    import cpu
     cpu.calistir(ana_bellek, baslangic_adresi, iz_modu)
 
 

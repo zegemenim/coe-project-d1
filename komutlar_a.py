@@ -74,13 +74,8 @@ def komut_f(yazmac_listesi, yazmac_no, mod_no):
         return chr(deger)
 
     if mod_no == 3:
-        # float8.py (Esra) varsa onun çözme fonksiyonu kullanılır
-        try:
-            import float8
-        except ImportError:
-            return "Kayan nokta modu henuz baglanmadi (float8.py yok)"
-        if not hasattr(float8, "float8_coz"):
-            return "Kayan nokta modu henuz baglanmadi (float8_coz yok)"
+        # Esra'nın float8.py dosyasındaki çözme fonksiyonu kullanılır
+        import float8
         return str(float8.float8_coz(deger))
 
     raise ValueError("Gecersiz F modu: " + str(mod_no))
