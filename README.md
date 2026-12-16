@@ -61,10 +61,10 @@ aciklama = komutlar_a.komut_e(yazmac_listesi, ana_bellek, R, S)    # ER0S (S 4. 
 R, S, XY sayı olarak verilir (hex yazı değil). Dönen yazı --trace için kısa açıklamadır.
 D R0S = R <- bellek[yazmaç[S]], E R0S = bellek[yazmaç[S]] <- R. Haneler: D, R, 0, S yani adres yazmacı S **4. hane** (3. hane 0).
 A ve F komutlarında da X 4. hanedir: A R0X (R'yi X kez sağa döndür), F R0X (R'yi X moduna göre yazdır).
-F komutu: `komutlar_a.komut_f(yazmac_listesi, R, X)` yazdırılacak yazıyı döndürür (X=0 hex, 1 işaretli onluk, 2 ASCII, 3 kayan nokta). X=3 için `float8.float8_coz(bayt)` gerekir; float8.py gelene kadar "henüz bağlanmadı" mesajı verir (Esra: bu adı kullanırsan otomatik bağlanır).
+F komutu: `komutlar_a.komut_f(yazmac_listesi, R, X)` yazdırılacak yazıyı döndürür (X=0 hex, 1 işaretli onluk, 2 ASCII, 3 kayan nokta). X=3 için Esra'nın `float8.float8_coz(bayt)` fonksiyonu kullanılır.
 
 **Komut satırı (`vole.py`)**: `python3 vole.py program.txt [--trace] [--start XY]`.
-Program okununca `cpu.py` içindeki `calistir(bellek, baslangic_adresi, iz_modu)` çağrılır (Reşat bu adı kullanabilir ya da bize söylesin). cpu.py yoksa sadece belleğe yükler.
+Program okununca `cpu.py` içindeki `calistir(bellek, baslangic_adresi, iz_modu)` çağrılır.
 
 **İzleme satırı**: "neyin değiştiği" bilgisinin nasıl taşınacağı Reşat ile konuşulacak.
 
